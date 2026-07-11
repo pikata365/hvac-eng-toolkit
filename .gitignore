@@ -1,0 +1,38 @@
+# Python 仮想環境(各自がローカルで作成する。リポジトリには含めない)
+.venv/
+venv/
+
+# Python キャッシュ
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# パッケージビルドの成果物(python -m build 等が生成)
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ツールのキャッシュ
+.pytest_cache/
+.ruff_cache/
+
+# テストの出力(図の生成物)
+tests/_output/
+
+# ノートブックが生成する成果物(レポート等。tests/_output と同じ扱い)
+notebooks/_output/
+
+# GitHub Pages のビルド出力(CI で生成・公開するのでコミットしない)
+_site/
+
+# 規格定義書(JIS の著作権保護対象のためリポジトリに含めない。
+# hvactools/apf.py は本フォルダなしで動作する。出典: JIS C 9612:2013 附属書B)
+def/
+
+# OS・エディタ
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

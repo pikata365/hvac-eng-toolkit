@@ -1,0 +1,86 @@
+# hvactools のパッケージ定義
+#
+# インストール(リポジトリ直下で):
+#   .\.venv\Scripts\python.exe -m pip install -e ".[notebook,dev]"
+#
+# -e(editable)を付けると、hvactools/ のソース編集が即座に反映される
+# 開発モードでインストールされる。ノートブック・テストはこの方式を前提とする。
+
+[build-system]
+# SPDX 形式のライセンス表記(license = "MIT")には setuptools>=77 が必要
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hvactools"
+description = "空調・空質技術者のための実用計算・可視化ツールキット"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"          # SPDX ライセンス識別子
+authors = [
+    { name = "pikata365", email = "pikata365@gmail.com" },
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Japanese",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dynamic = ["version"]   # バージョンは hvactools/__init__.py の __version__ を参照
+
+# 計算・描画の本体依存
+dependencies = [
+    "numpy>=1.24",       # 数値計算の基盤
+    "pandas>=2.0",       # 表形式の結果出力
+    "matplotlib>=3.7",   # 静的な図
+    "plotly>=5.18,<7",   # インタラクティブな図(5→6 で Pages が壊れた実績があるため上限を設定)
+    "CoolProp>=6.4",     # 冷媒物性
+    "psychrolib>=2.5",   # 湿り空気物性(ASHRAE準拠)
+]
+
+[project.urls]
+Repository = "https://github.com/pikata365/hvac-eng-toolkit"
+
+[project.optional-dependencies]
+# Jupyter 環境(ノートブックを使う人向け)
+# nbformat / nbconvert は scripts/build_site.py(Pages ビルド)と CI の
+# ノートブック実行検証が直接 import / 使用するため明示する
+# (jupyterlab の推移的依存に頼らない)。
+notebook = [
+    "jupyterlab>=4.0",
+    "ipykernel>=6.25",
+    "ipywidgets>=8.0",
+    "nbformat>=5.9",
+    "nbconvert>=7",
+]
+# 開発・テスト用
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.5",         # lint / フォーマットチェック
+]
+
+[tool.setuptools]
+packages = ["hvactools", "hvactools.zonesim"]
+
+[tool.setuptools.dynamic]
+version = { attr = "hvactools.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+# 対象 Python と行長(日本語コメントが多く長めになるため緩め)
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+# pyflakes(F)+ pycodestyle(E/W)の基本セット。
+select = ["E", "F", "W"]
+# E731(短い数式 lambda の代入)は、性能曲線などで意図的に使うため許可。
+# E501(行長超過)は日本語コメントで超えがちなので line-length に委ね緩和。
+ignore = ["E731", "E501"]

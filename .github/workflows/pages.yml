@@ -1,0 +1,72 @@
+# GitHub Actions — ノートブックを実行して HTML 化し、GitHub Pages に公開する。
+# plotly のインタラクティブ図が Pages 上で動くよう、scripts/build_site.py が
+# notebook レンダラ(plotly.js を HTML にインライン埋め込み)で再実行してから
+# HTML 変換する(CDN 読み込みの notebook_connected は plotly 6.x で静的 HTML に
+# 描画されなくなるため使わない。詳細は build_site.py の PREAMBLE コメント参照)。
+#
+# 【初回のみ】リポジトリの Settings → Pages → Build and deployment の
+# 「Source」を「GitHub Actions」に設定すること(これで下記が公開に使われる)。
+name: Deploy notebooks to Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:        # 手動実行も可能
+
+# Pages 公開に必要な権限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時実行は最新のみ(古いデプロイはキャンセル)
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Japanese font (matplotlib の日本語を豆腐化させないため)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          # plot_style.set_japanese_font() が "Noto Sans CJK JP" を拾えるよう、
+          # matplotlib のフォントキャッシュを消して再構築させる。
+          rm -rf ~/.cache/matplotlib || true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install package with notebook extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[notebook]"
+
+      - name: Register Python kernel
+        run: python -m ipykernel install --user --name python3
+
+      - name: Build site (execute notebooks -> HTML)
+        run: python scripts/build_site.py
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

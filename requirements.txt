@@ -1,0 +1,12 @@
+# hvactools のインストール(依存関係の実体は pyproject.toml にある)
+#
+#   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+#
+# は、下の1行により
+#
+#   pip install -e ".[notebook,dev]"
+#
+# と同じ意味になる(本体 + Jupyter環境 + pytest を開発モードで導入)。
+# 依存パッケージの一覧・バージョンは pyproject.toml を参照。
+
+-e .[notebook,dev]

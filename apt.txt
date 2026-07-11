@@ -1,0 +1,5 @@
+# Binder(repo2docker)がイメージ構築時に apt-get install するパッケージ一覧。
+# Noto CJK フォントを入れることで、Binder 上でノートブックを再実行しても
+# matplotlib の日本語ラベルが豆腐(□)にならない
+# (hvactools.plot_style が "Noto Sans CJK JP" を自動検出する)。
+fonts-noto-cjk
